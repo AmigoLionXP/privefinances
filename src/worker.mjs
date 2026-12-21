@@ -33,7 +33,7 @@ async function webhook(req,env){
 }
 async function limitedText(req,max){if(!req.body)fail('invalid_webhook');const reader=req.body.getReader();let size=0,parts=[];while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max){await reader.cancel();fail('body_too_large',413);}parts.push(value);}const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}return new TextDecoder().decode(bytes);}
 async function route(req,env){const url=new URL(req.url),path=url.pathname,method=req.method;
- if(path==='/api/health')return json({ok:true,version:'0.3.1',productionReady:false});
+ if(path==='/api/health')return json({ok:true,version:'0.3.2',productionReady:false});
  if(path==='/api/stripe/webhook'&&method==='POST')return webhook(req,env);
  if(!path.startsWith('/api/'))return env.ASSETS.fetch(req);
  if(!['GET','HEAD'].includes(method)&&req.headers.get('origin')!==env.APP_ORIGIN&&!(env.ALLOW_LOCAL_DEV==='true'&&['localhost','127.0.0.1'].includes(url.hostname)&&req.headers.get('origin')===url.origin))fail('invalid_origin',403);

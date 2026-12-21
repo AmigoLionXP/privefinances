@@ -1,0 +1,55 @@
+{
+  "checkedAt": "2026-12-21",
+  "command": "pnpm audit --json",
+  "before": {
+    "info": 0,
+    "low": 3,
+    "moderate": 8,
+    "high": 3,
+    "critical": 2
+  },
+  "after": {
+    "info": 0,
+    "low": 1,
+    "moderate": 4,
+    "high": 0,
+    "critical": 0
+  },
+  "remaining": [
+    {
+      "module": "esbuild",
+      "severity": "moderate",
+      "vulnerableVersions": "<=0.24.2",
+      "patchedVersions": ">=0.25.0",
+      "url": "https://github.com/advisories/GHSA-67mh-4wv8-2f99"
+    },
+    {
+      "module": "esbuild",
+      "severity": "low",
+      "vulnerableVersions": ">=0.27.3 <0.28.1",
+      "patchedVersions": ">=0.28.1",
+      "url": "https://github.com/advisories/GHSA-g7r4-m6w7-qqqr"
+    },
+    {
+      "module": "satori",
+      "severity": "moderate",
+      "vulnerableVersions": ">=0.0.27 <0.33.5",
+      "patchedVersions": ">=0.33.5",
+      "url": "https://github.com/advisories/GHSA-wx4j-mvgx-mqwp"
+    },
+    {
+      "module": "minimatch",
+      "severity": "moderate",
+      "vulnerableVersions": ">=7.0.0 <11.0.1",
+      "patchedVersions": ">=11.0.1",
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+    },
+    {
+      "module": "minimatch",
+      "severity": "moderate",
+      "vulnerableVersions": ">=7.4.0 <=11.0.7",
+      "patchedVersions": ">=11.0.8",
+      "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4"
+    }
+  ]
+}

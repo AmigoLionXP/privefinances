@@ -1,3 +1,4 @@
+import {installment} from './organizer.mjs';
 import {fiscalModel} from './fiscal-model.mjs';
 import {amount,fail,date} from './validation.mjs';
 export function gate(r,year,now=new Date()) {
@@ -29,8 +30,8 @@ export function classifyReceipts(receipts,r,p){
 }
 export function progressiveTax(base,bands){amount(base);if(!Array.isArray(bands)||!bands.length||bands[0].from!==0)fail('invalid_tariff');let total=0;
  for(let i=0;i<bands.length;i++){const b=bands[i];amount(b.from);amount(b.rateBps,'rate',10000);if(i&&b.from<=bands[i-1].from)fail('invalid_tariff');const end=bands[i+1]?.from??base;total+=Math.max(0,Math.min(base,end)-b.from)*b.rateBps/10000;}return Math.round(total);}
-export function financial(p){const monthlyAvailable=p.monthlyIncome-p.monthlyExpenses-p.lamalMonthly-p.leasingMonthly;const rate=p.loanAprBps/10000/12;let creditMonthly=0;if(p.loanPrincipal&&p.loanMonths)creditMonthly=Math.round(rate?p.loanPrincipal*rate/(1-Math.pow(1+rate,-p.loanMonths)):p.loanPrincipal/p.loanMonths);
- return {monthlyAvailable,creditMonthly,creditTotal:creditMonthly*p.loanMonths,afterCredit:monthlyAvailable-creditMonthly,lamalAnnual:p.lamalMonthly*12,leasingAnnual:p.leasingMonthly*12,offers:false};}
+export function financial(p){const monthlyAvailable=p.monthlyIncome-p.monthlyExpenses-p.lamalMonthly-p.leasingMonthly;const credit=p.loanPrincipal&&p.loanMonths?installment({product:'credit',principal:p.loanPrincipal,months:p.loanMonths,rateBps:p.loanAprBps}):{monthly:0,total:0,paymentRoundingAdjustment:0};const creditMonthly=credit.monthly;
+ return {monthlyAvailable,creditMonthly,creditTotal:credit.total,creditRoundingAdjustment:credit.paymentRoundingAdjustment,afterCredit:monthlyAvailable-creditMonthly,lamalAnnual:p.lamalMonthly*12,leasingAnnual:p.leasingMonthly*12,offers:false};}
 export function simulate(p,receipts,r,now=new Date()){
  const reason=gate(r,p.taxYear,now);const base={financial:financial(p),tax:{status:'blocked',reason,total:null},pillar3a:{status:reason?'blocked':'estimate',capacity:reason?null:pillarCapacity(p,r),remaining:reason?null:Math.max(0,(pillarCapacity(p,r)??0)-p.pillar3aPaid)},rules:r?{id:r.id,version:r.version,taxYear:r.taxYear,status:r.status,sources:r.sources,review:r.review}:null};
  if(reason)return base;
